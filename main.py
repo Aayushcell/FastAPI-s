@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Path 
 import json
 
 
@@ -30,7 +30,7 @@ def view():
 
 
 @app.get('/patient/{patient_id}')
-def view_patient(patient_id: str):
+def view_patient(patient_id: str = Path(..., description= 'ID of the patient in the DB', example='P00X')):
     #load all the patients
     data = load_data()
 
