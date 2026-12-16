@@ -23,6 +23,9 @@ class Patient(BaseModel):
         
         return value
 
+    @field_validator('name')
+    def transform_name(cls, value):
+        return value.upper()
 
 
 
