@@ -24,9 +24,17 @@ class Patient(BaseModel):
         return value
 
     @field_validator('name')
+    @classmethod
     def transform_name(cls, value):
         return value.upper()
 
+    @field_validator('age', mode='after')
+    @classmethod
+    def validate_age(cls, value):
+        if 0<value<100:
+            return value
+        else:
+            raise ValueError('age should between 0 to 100') 
 
 
 
@@ -41,8 +49,8 @@ def update_patient_data(patient: Patient):
     print('Updated')
 
 
-patient_info = {'name' : 'Aayush','email': 'abcgyugj@hdfc.com', 'age': 21, 'weight': 86, 'married': False, 'allergies': ['pollen', 'dust', 'sun'], 'contact_details': {'Phone No:' : '9878906372'}}
+patient_info = {'name' : 'Aayush','email': 'abcgyugj@hdfc.com', 'age': '21', 'weight': 86, 'married': False, 'allergies': ['pollen', 'dust', 'sun'], 'contact_details': {'Phone No:' : '9878906372'}}
 
-patient1 = Patient(**patient_info)
+patient1 = Patient(**patient_info)  
 
 update_patient_data(patient1)
