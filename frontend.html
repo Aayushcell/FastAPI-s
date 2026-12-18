@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Premium Predictor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #101827, #182b45);
+            color: #fff;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #67e8f9;
+        }
+
+        .header p {
+            color: #a8b8ce;
+        }
+
+        .form-card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 18px;
+            border: 1px solid #34445c;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        label {
+            color: #dbeafe;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            border-color: #22d3ee;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #06b6d4;
+            color: #082f49;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #67e8f9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #0f2939;
+            border: 1px solid #0e7490;
+            border-radius: 12px;
+        }
+
+        .result h2 {
+            color: #67e8f9;
+            margin-bottom: 12px;
+        }
+
+        .result p {
+            margin: 8px 0;
+            color: #dbeafe;
+        }
+
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #451a1a;
+            color: #fecaca;
+            overflow-wrap: anywhere;
+        }
+
+        .loading {
+            text-align: center;
+            margin-top: 15px;
+            color: #67e8f9;
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Insurance Premium Predictor</h1>
+        <p>AI-powered insurance premium category prediction</p>
+    </div>
+
+    <div class="form-card">
+
+        <form id="predictionForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age"
+                           min="1" max="119" value="30" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight"
+                           min="0.1" step="0.1" value="65" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Height (meters)</label>
+                    <input type="number" id="height"
+                           min="0.1" max="2.49"
+                           step="0.01" value="1.7" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="income_lpa">Annual Income (LPA)</label>
+                    <input type="number" id="income_lpa"
+                           min="0.1" max="119.99"
+                           step="0.1" value="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="smoker">Are you a smoker?</label>
+                    <select id="smoker" required>
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city"
+                           value="Mumbai" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="occupation">Occupation</label>
+                    <select id="occupation" required>
+                        <option value="retired">Retired</option>
+                        <option value="freelancer">Freelancer</option>
+                        <option value="student">Student</option>
+                        <option value="government_job">Government Job</option>
+                        <option value="business_owner">Business Owner</option>
+                        <option value="unemployed">Unemployed</option>
+                        <option value="private_job">Private Job</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" id="predictBtn">
+                Predict Premium Category
+            </button>
+
+        </form>
+
+        <div class="loading" id="loading">
+            Processing your prediction...
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <h2>Prediction Result</h2>
+            <p><strong>Premium Category:</strong>
+                <span id="prediction"></span>
+            </p>
+            <p><strong>Calculated BMI:</strong>
+                <span id="bmi"></span>
+            </p>
+            <p><strong>Lifestyle Risk:</strong>
+                <span id="risk"></span>
+            </p>
+            <p><strong>Age Group:</strong>
+                <span id="ageGroup"></span>
+            </p>
+            <p><strong>City Tier:</strong>
+                <span id="cityTier"></span>
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    const API_URL = "http://127.0.0.1:8000/predict";
+
+    const form = document.getElementById("predictionForm");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const errorBox = document.getElementById("error");
+        const resultBox = document.getElementById("result");
+        const loading = document.getElementById("loading");
+        const predictBtn = document.getElementById("predictBtn");
+
+        errorBox.style.display = "none";
+        resultBox.style.display = "none";
+        loading.style.display = "block";
+        predictBtn.disabled = true;
+
+        const inputData = {
+            age: Number(document.getElementById("age").value),
+            weight: Number(document.getElementById("weight").value),
+            height: Number(document.getElementById("height").value),
+            income_lpa: Number(document.getElementById("income_lpa").value),
+            smoker: document.getElementById("smoker").value === "true",
+            city: document.getElementById("city").value.trim(),
+            occupation: document.getElementById("occupation").value
+        };
+
+        try {
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(inputData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    JSON.stringify(data.detail || data)
+                );
+            }
+
+            // Display prediction
+            document.getElementById("prediction").textContent =
+                data.predicted_category;
+
+            // Display computed fields
+            document.getElementById("bmi").textContent =
+                (inputData.weight / (inputData.height ** 2)).toFixed(2);
+
+            const bmi = inputData.weight / (inputData.height ** 2);
+
+            let risk = "low";
+
+            if (inputData.smoker && bmi > 30) {
+                risk = "high";
+            } else if (inputData.smoker || bmi > 27) {
+                risk = "medium";
+            }
+
+            document.getElementById("risk").textContent = risk;
+
+            let ageGroup;
+
+            if (inputData.age < 25) {
+                ageGroup = "young";
+            } else if (inputData.age < 45) {
+                ageGroup = "adult";
+            } else if (inputData.age < 60) {
+                ageGroup = "middle_aged";
+            } else {
+                ageGroup = "senior";
+            }
+
+            document.getElementById("ageGroup").textContent = ageGroup;
+
+            const tier1 = [
+                "Mumbai", "Delhi", "Bangalore", "Chennai",
+                "Kolkata", "Hyderabad", "Pune"
+            ];
+
+            const tier2 = [
+                "Jaipur", "Chandigarh", "Indore", "Lucknow",
+                "Patna", "Ranchi", "Visakhapatnam", "Coimbatore",
+                "Bhopal", "Nagpur", "Vadodara", "Surat", "Rajkot",
+                "Jodhpur", "Raipur", "Amritsar", "Varanasi",
+                "Agra", "Dehradun", "Mysore", "Jabalpur",
+                "Guwahati", "Thiruvananthapuram", "Ludhiana",
+                "Nashik", "Allahabad", "Udaipur", "Aurangabad",
+                "Hubli", "Belgaum", "Salem", "Vijayawada",
+                "Tiruchirappalli", "Bhavnagar", "Gwalior",
+                "Dhanbad", "Bareilly", "Aligarh", "Gaya",
+                "Kozhikode", "Warangal", "Kolhapur", "Bilaspur",
+                "Jalandhar", "Noida", "Guntur", "Asansol", "Siliguri"
+            ];
+
+            let cityTier = 3;
+
+            if (tier1.includes(inputData.city)) {
+                cityTier = 1;
+            } else if (tier2.includes(inputData.city)) {
+                cityTier = 2;
+            }
+
+            document.getElementById("cityTier").textContent =
+                "Tier " + cityTier;
+
+            resultBox.style.display = "block";
+
+        } catch (error) {
+
+            errorBox.textContent = "Error: " + error.message;
+            errorBox.style.display = "block";
+
+        } finally {
+
+            loading.style.display = "none";
+            predictBtn.disabled = false;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
